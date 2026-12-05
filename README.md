@@ -25,6 +25,18 @@ An independent, browser-based MATLAB/Octave-compatible scientific workspace. The
 - Dedicated Worker execution, cancellation, and a bounded execution timeout.
 - Responsive desktop, tablet, and narrow-screen layouts.
 
+## Keyboard shortcuts
+
+| Shortcut | Action |
+|---|---|
+| Ctrl/Cmd + S | Save the active script |
+| F5 | Run the selected code, or the full script if nothing is selected |
+| Ctrl/Cmd + Enter | Run the selected code, or the full script |
+| Ctrl/Cmd + K | Focus script search |
+| Enter in Command Window | Execute the command |
+| Shift + Enter in Command Window | Insert a new line |
+| Escape | Close the mobile file explorer |
+
 ## Run locally
 
 Requires Node.js 22 or newer and npm.
