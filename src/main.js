@@ -333,13 +333,23 @@ function renderFileList() {
   examplesHost.replaceChildren();
   filesHost.replaceChildren();
 
-  EXAMPLES.filter((file) => (file.name + ' ' + file.description).toLowerCase().includes(query))
-    .forEach((file) => examplesHost.append(makeFileRow(file, true)));
+  const matchingExamples = EXAMPLES.filter((file) => (file.name + ' ' + file.description).toLowerCase().includes(query));
+  matchingExamples.forEach((file) => examplesHost.append(makeFileRow(file, true)));
 
   const filtered = state.files.filter((file) => file.name.toLowerCase().includes(query));
   filtered.forEach((file) => filesHost.append(makeFileRow(file, false)));
   $('#user-file-count').textContent = String(state.files.length);
-  $('#empty-files').hidden = state.files.length > 0 || query.length > 0;
+
+  const empty = $('#empty-files');
+  if (query && !matchingExamples.length && !filtered.length) {
+    empty.textContent = 'No scripts match your search.';
+    empty.hidden = false;
+  } else if (!query && !state.files.length) {
+    empty.textContent = 'Your saved scripts stay in this browser.';
+    empty.hidden = false;
+  } else {
+    empty.hidden = true;
+  }
 }
 
 async function saveActiveFile() {
@@ -545,7 +555,7 @@ async function executeSource(source, origin = 'command') {
     if (!output.childNodes.length && result.status === 'success') {
       const note = document.createElement('span');
       note.className = 'no-output';
-      note.textContent = 'Executed successfully. Output is suppressed by the statement terminator.';
+      note.textContent = 'Executed successfully. No display output was returned.';
       output.append(note);
     }
   } catch (error) {
@@ -591,6 +601,14 @@ function bindEvents() {
   $('#upload-input').addEventListener('change', (event) => void uploadScript(event));
   $('#file-search').addEventListener('input', renderFileList);
   $('#toggle-files').addEventListener('click', () => $('#file-panel').classList.toggle('mobile-open'));
+  document.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      $('#file-search').focus();
+      $('#file-search').select();
+    }
+    if (event.key === 'Escape') $('#file-panel').classList.remove('mobile-open');
+  });
 
   const commandInput = $('#command-input');
   commandInput.addEventListener('input', () => {
