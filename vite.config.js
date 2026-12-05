@@ -14,7 +14,6 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          editor: ['monaco-editor'],
           plots: ['plotly.js-dist-min']
         }
       }
