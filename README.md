@@ -67,6 +67,8 @@ MathJSLab implements a subset of MATLAB/Octave syntax and functions. M-Lab expos
 
 The first release prioritizes an honest, working numerical-computing workflow over a superficial claim of complete MATLAB compatibility.
 
+A fuller GNU Octave WebAssembly backend is a possible next-stage upgrade. The public Octave WASM projects we inspected require custom Emscripten/Docker builds; the JupyterLite/Xeus demonstration also documents unresolved silent WASM-loading issues. They are not treated as stable drop-in dependencies in this first increment.
+
 ## Security and privacy
 
 - Code execution occurs in a dedicated browser Worker.
