@@ -13,8 +13,9 @@ export default defineConfig({
     target: 'es2022',
     rollupOptions: {
       output: {
-        manualChunks: {
-          plots: ['plotly.js-dist-min']
+        manualChunks(id) {
+          if (id.includes('/node_modules/monaco-editor/')) return 'editor';
+          if (id.includes('/node_modules/plotly.js-dist-min/')) return 'plots';
         }
       }
     }
