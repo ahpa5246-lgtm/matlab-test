@@ -645,7 +645,13 @@ function bindEvents() {
       const menu = button.dataset.menu;
       if (menu === 'file') newScript();
       if (menu === 'edit') state.editor.focus();
-      if (menu === 'view') $('#file-panel').classList.toggle('mobile-open');
+      if (menu === 'view') {
+        if (window.matchMedia('(max-width: 700px)').matches) {
+          $('#file-panel').classList.toggle('mobile-open');
+        } else {
+          $('.workspace-grid').classList.toggle('files-collapsed');
+        }
+      }
       if (menu === 'run') runEditorCode();
       if (menu === 'help') showHelp();
     });
