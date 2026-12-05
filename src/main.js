@@ -57,15 +57,17 @@ function registerMatlabLanguage() {
     }
   });
   monaco.languages.registerCompletionItemProvider('matlab', {
-    provideCompletionItems() {
-      const words = ['plot', 'plot3', 'surf', 'histogram', 'det', 'inv', 'eig', 'zeros', 'ones', 'eye', 'rand', 'randi', 'linspace', 'sin', 'cos', 'tan', 'exp', 'log', 'sqrt', 'sum', 'mean', 'std', 'size', 'length', 'numel', 'meshgrid', 'xlabel', 'ylabel', 'zlabel', 'title', 'legend', 'grid', 'clear', 'clc'];
+    provideCompletionItems(model, position) {
+      const words = ['plot', 'plot3', 'surf', 'histogram', 'det', 'inv', 'eig', 'zeros', 'ones', 'eye', 'rand', 'randi', 'linspace', 'sin', 'cos', 'tan', 'exp', 'log', 'sqrt', 'sum', 'mean', 'std', 'size', 'length', 'numel', 'meshgrid', 'clear', 'clc'];
+      const currentWord = model.getWordUntilPosition(position);
+      const range = new monaco.Range(position.lineNumber, currentWord.startColumn, position.lineNumber, currentWord.endColumn);
       return {
         suggestions: words.map((word) => ({
           label: word,
           kind: monaco.languages.CompletionItemKind.Function,
           insertText: word + (['clear', 'clc'].includes(word) ? '' : '($0)'),
           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          range: undefined
+          range
         }))
       };
     }
