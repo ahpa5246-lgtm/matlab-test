@@ -5,8 +5,8 @@
 - Study: complete.
 - Blueprint: complete.
 - Build: first implementation committed to main.
-- Check: Node regression suite and production build passed in GitHub Actions.
-- Refine: two code/build refinement cycles completed; browser-level review remains open.
+- Check: Node regression suite (6/6) and production build passed in GitHub Actions after the latest UI refinements.
+- Refine: three code/interaction refinement cycles completed; browser-level and visual review remain open.
 - Overall: Partially ready — not a verified production release.
 
 ## Scope
@@ -52,15 +52,16 @@
 | Repository state before build | Passed | Repository was empty before the first commit |
 | AppForge skill review | Passed | Supplied skill archive and selected references inspected |
 | MathJSLab runtime API review | Passed | Public runtime exports, Worker server, runtime contracts, and plotting contract |
-| Interpreter regression tests | Passed: 6/6 | GitHub Actions run [47527924522](https://github.com/ahpa5246-lgtm/matlab-test/actions/runs/47527924522) |
-| Vite production build | Passed | GitHub Actions run [47528194071](https://github.com/ahpa5246-lgtm/matlab-test/actions/runs/47528194071) |
+| Interpreter regression tests | Passed: 6/6 | GitHub Actions run [47528544717](https://github.com/ahpa5246-lgtm/matlab-test/actions/runs/47528544717) |
+| Vite production build | Passed | GitHub Actions run [47528544717](https://github.com/ahpa5246-lgtm/matlab-test/actions/runs/47528544717) |
+| Keyboard and empty-state refinements | Built successfully | GitHub Actions run [47528544717](https://github.com/ahpa5246-lgtm/matlab-test/actions/runs/47528544717) |
 | 2D plot request | Passed | Test 3 in tests/engine.test.js |
 | 3D surface request | Passed | Test 4 in tests/engine.test.js |
 | 3D line request | Passed | Test 5 in tests/engine.test.js |
 | Interpreter recovery after an error | Passed | Test 6 in tests/engine.test.js |
 | Browser interaction walkthrough | Not tested | No browser automation was available in the connected GitHub workflow |
 | Desktop/tablet/mobile visual comparison | Not tested | No reference screenshots or browser captures were available |
-| Dependency audit | Pending | CI now emits the npm audit summary; inspect the next run |
+| Dependency audit | Issues found: 2 advisories (1 high, 1 moderate) | CI run [47528324566](https://github.com/ahpa5246-lgtm/matlab-test/actions/runs/47528324566); both advisories trace to Monaco's DOMPurify integration |
 | Deployment | Not requested or performed | No hosting service was changed |
 
 ## Refinement cycles
@@ -80,20 +81,29 @@
 - Current production bundle report: application entry 1.97 MB (444 KB gzip), Monaco 2.84 MB (736 KB gzip), Plotly 4.80 MB (1.48 MB gzip). Plotly is loaded on demand.
 - Remaining build warnings: MathJSLab's published bundle uses eval internally; Vite reports large vendor chunks. These are documented rather than hidden.
 
+### Cycle 3 — UI interaction and accessibility polish
+
+- Added a semantic page-level heading and accessible labels for script search and command input.
+- Implemented Ctrl/Cmd+K search focus and Escape to close the mobile file explorer.
+- Added a visible no-results state for script search.
+- Made the desktop View control collapse and restore the file explorer.
+- Corrected the Command Window's no-output message.
+- Retest: GitHub Actions run 47528544717 passed.
+
 ## Known limitations and risks
 
 - MathJSLab implements a subset of MATLAB/Octave syntax. This is not the full MATLAB language, proprietary toolboxes, Simulink, MATLAB Compiler, or MathWorks MATLAB Online.
 - Workspace metadata reports variable names, broad types, and dimensions; it is not yet a full variable inspector with editable values or live previews.
 - Browser persistence is local to the current browser profile and is not cloud-synchronized.
 - Browser Worker startup, Monaco worker behavior, actual Plotly rendering, command input interaction, and responsive layout still require browser verification.
-- The dependency installation reported two npm advisories; their package-level details are not yet assessed.
+- npm audit reports two Monaco-related advisories: one high-severity indirect DOMPurify advisory and one moderate advisory against Monaco Editor. The audit's suggested automatic fix is a breaking downgrade; no dependency downgrade or hand-patch was applied.
 - The published MathJSLab bundle triggers a Vite warning because it uses eval internally. Do not run untrusted scripts.
 - No deployment or public URL is claimed.
 
 ## Next actions
 
-1. Inspect the dependency-audit summary from the latest CI run and decide whether any direct or transitive package needs updating.
-2. Obtain approval to add a browser automation dependency/browser binary if browser-level verification is desired.
+1. Resolve the Monaco/DOMPurify advisories by selecting an approved stable upgrade, reviewed patch, or editor replacement; do not use npm audit fix --force blindly.
+2. Obtain approval before adding Playwright or installing browser binaries for browser-level verification.
 3. Review MATLAB Online reference screenshots or user-provided captures at 1440, 768, and 390 px before claiming visual parity.
 4. Exercise the real Worker, editor, command window, IndexedDB file flows, 2D plots, and 3D plots in a browser.
 5. Refine based on recorded browser evidence; only then consider deployment.
