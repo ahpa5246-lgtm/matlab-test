@@ -41,3 +41,34 @@ test('emits a serializable visualization request for plot', async () => {
     assert.ok(result.outputs.some((output) => output.type === 'visualization' && output.renderer === 'plotly'));
   });
 });
+
+test('prepares a 3D surface from meshgrid data', async () => {
+  await withSession(async (session) => {
+    const result = await session.execute('x = -1:0.5:1; y = -1:0.5:1; [X, Y] = meshgrid(x, y); Z = X.^2 + Y.^2; surf(X, Y, Z)');
+    assert.equal(result.status, 'success', result.diagnostics.map((item) => item.message).join('\\n'));
+    const visualization = result.outputs.find((output) => output.type === 'visualization');
+    assert.ok(visualization);
+    assert.equal(visualization.request.type, 'surf');
+  });
+});
+
+test('prepares a 3D line plot', async () => {
+  await withSession(async (session) => {
+    const result = await session.execute('plot3([1 2 3], [1 4 9], [1 8 27])');
+    assert.equal(result.status, 'success', result.diagnostics.map((item) => item.message).join('\\n'));
+    const visualization = result.outputs.find((output) => output.type === 'visualization');
+    assert.ok(visualization);
+    assert.equal(visualization.request.type, 'plot3');
+  });
+});
+
+test('returns a diagnostic for an undefined variable instead of crashing the session', async () => {
+  await withSession(async (session) => {
+    const failed = await session.execute('unknown_mlab_variable');
+    assert.equal(failed.status, 'error');
+    assert.ok(failed.diagnostics.length > 0);
+    const recovered = await session.execute('2 + 2');
+    assert.equal(recovered.status, 'success');
+    assert.match(outputText(recovered), /4/);
+  });
+});
