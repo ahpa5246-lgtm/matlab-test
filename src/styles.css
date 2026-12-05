@@ -61,6 +61,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .engine-chip { display: inline-flex; align-items: center; gap: 7px; color: #7f94a6; font-size: 10px; }
 .engine-pulse { width: 6px; height: 6px; }
 .workspace-grid { min-height: 0; flex: 1; display: grid; grid-template-columns: 238px minmax(350px, 1fr) 270px; grid-template-rows: minmax(220px, 1fr) 258px; gap: 1px; background: var(--line); }
+.workspace-grid.files-collapsed { grid-template-columns: 0 minmax(350px, 1fr) 270px; }
+.workspace-grid.files-collapsed .file-panel { display: none; }
+
 .panel { min-width: 0; min-height: 0; background: var(--surface); }
 .file-panel { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; overflow: hidden; }
 .panel-heading, .inspector-heading { min-height: 62px; display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 10px; }
