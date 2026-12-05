@@ -1,5 +1,5 @@
 import * as monaco from 'monaco-editor';
-import EditorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker';
+import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
 import { bootEngine, executeCode, interruptExecution, splitRuntimeOutputs } from './engine.js';
 import { listFiles, saveFile, deleteFile } from './storage.js';
 import { EXAMPLES } from './examples.js';
