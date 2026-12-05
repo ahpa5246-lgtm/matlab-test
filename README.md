@@ -74,6 +74,7 @@ The first release prioritizes an honest, working numerical-computing workflow ov
 - No source code is sent to an AI provider.
 - The browser app does not require an API key.
 - The interpreter is not a security sandbox for arbitrary untrusted code. Do not execute scripts from untrusted sources.
+- The current Monaco Editor release triggers two npm audit advisories through its bundled DOMPurify integration. Treat this build as a development preview, not a production deployment, until a reviewed dependency remediation is applied.
 
 ## Open-source acknowledgements
 
