@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101923" />
+    <meta name="description" content="M-Lab — an independent browser-based scientific computing workspace." />
+    <title>M-Lab | Scientific Computing Studio</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand-lockup">
+          <button id="toggle-files" class="icon-button mobile-only" aria-label="Toggle file explorer" title="Toggle file explorer">☰</button>
+          <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="brand-copy">
+            <strong>M-Lab</strong>
+            <small>SCIENTIFIC COMPUTING STUDIO</small>
+          </div>
+        </div>
+        <div class="topbar-center">
+          <span class="workspace-dot"></span>
+          <span>LOCAL WORKSPACE</span>
+          <span class="topbar-divider">/</span>
+          <span id="active-file-label">untitled.m</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="save-file" class="toolbar-button" title="Save script (Ctrl+S)"><span class="button-glyph">▣</span><span>Save</span></button>
+          <button id="download-file" class="toolbar-button subtle" title="Download current script"><span class="button-glyph">↓</span><span>Export</span></button>
+          <a class="help-link" href="https://github.com/ahpa5246-lgtm/matlab-test" target="_blank" rel="noreferrer">Project</a>
+        </div>
+      </header>
+
+      <nav class="menubar" aria-label="Application menu">
+        <button type="button" data-menu="file">File</button>
+        <button type="button" data-menu="edit">Edit</button>
+        <button type="button" data-menu="view">View</button>
+        <button type="button" data-menu="run">Run</button>
+        <button type="button" data-menu="help">Help</button>
+        <div class="menubar-spacer"></div>
+        <span class="engine-chip"><span class="engine-pulse"></span> MathJSLab runtime</span>
+      </nav>
+
+      <main class="workspace-grid">
+        <aside id="file-panel" class="file-panel panel">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">PROJECT</span>
+              <h2>Files</h2>
+            </div>
+            <button id="new-script" class="square-button accent" title="New script" aria-label="New script">+</button>
+          </div>
+          <label class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input id="file-search" type="search" placeholder="Find a script..." autocomplete="off" />
+            <kbd>⌘ K</kbd>
+          </label>
+          <div class="file-actions">
+            <button id="upload-script" class="text-action"><span>↑</span> Upload .m</button>
+            <input id="upload-input" type="file" accept=".m,.txt,text/plain" hidden />
+          </div>
+          <div class="file-section">
+            <div class="section-label"><span>EXAMPLES</span><span class="section-count">04</span></div>
+            <div id="example-list" class="file-list"></div>
+          </div>
+          <div class="file-section user-files-section">
+            <div class="section-label"><span>MY SCRIPTS</span><span id="user-file-count" class="section-count">0</span></div>
+            <div id="user-file-list" class="file-list"></div>
+            <p id="empty-files" class="empty-note">Your saved scripts stay in this browser.</p>
+          </div>
+          <div class="file-panel-foot">
+            <span class="storage-indicator"></span>
+            Saved locally in this browser
+          </div>
+        </aside>
+
+        <section class="editor-panel panel">
+          <div id="editor-tabs" class="editor-tabs" role="tablist" aria-label="Open scripts"></div>
+          <div class="editor-toolbar">
+            <div class="editor-file-meta">
+              <span class="matlab-file-icon">M</span>
+              <span id="editor-file-name">untitled.m</span>
+              <span id="dirty-indicator" class="dirty-indicator" hidden>Unsaved</span>
+            </div>
+            <div class="editor-actions">
+              <button id="clear-workspace" class="toolbar-button compact" title="Clear variables">Clear workspace</button>
+              <button id="run-code" class="run-button"><span class="run-triangle">▶</span> Run <kbd>F5</kbd></button>
+            </div>
+          </div>
+          <div id="editor" class="code-editor" aria-label="MATLAB script editor"></div>
+          <div class="editor-footer">
+            <span id="editor-cursor">Ln 1, Col 1</span>
+            <span>MATLAB-like syntax</span>
+            <span>UTF-8</span>
+            <span>Spaces: 4</span>
+          </div>
+        </section>
+
+        <aside class="inspector-panel panel">
+          <section class="inspector-section workspace-inspector">
+            <div class="inspector-heading">
+              <div><span class="eyebrow">LIVE DATA</span><h2>Workspace</h2></div>
+              <span id="workspace-count" class="count-pill">0</span>
+            </div>
+            <div class="workspace-columns"><span>Name</span><span>Value type</span></div>
+            <div id="workspace-list" class="workspace-list">
+              <div class="inspector-empty">
+                <div class="empty-grid-icon">▦</div>
+                <strong>Workspace is empty</strong>
+                <span>Run a script or enter a command to create variables.</span>
+              </div>
+            </div>
+          </section>
+          <section class="inspector-section history-inspector">
+            <div class="inspector-heading">
+              <div><span class="eyebrow">SESSION</span><h2>Command history</h2></div>
+              <button id="clear-history" class="plain-icon-button" title="Clear command history" aria-label="Clear command history">⌫</button>
+            </div>
+            <div id="history-list" class="history-list">
+              <p class="empty-note">Commands from this session appear here.</p>
+            </div>
+          </section>
+          <div class="inspector-foot"><span class="green-check">✓</span> Browser-based execution</div>
+        </aside>
+
+        <section class="command-panel panel">
+          <div class="command-heading">
+            <div class="command-title">
+              <span class="terminal-mark">›_</span>
+              <div><h2>Command Window</h2><span>Interactive MATLAB-like console</span></div>
+            </div>
+            <div class="command-tools">
+              <span id="runtime-status" class="runtime-status"><span class="status-light"></span> Ready</span>
+              <button id="stop-code" class="toolbar-button stop-button" disabled><span>■</span> Stop</button>
+              <button id="clear-output" class="plain-icon-button" title="Clear command window" aria-label="Clear command window">⌫</button>
+            </div>
+          </div>
+          <div id="command-output" class="command-output" aria-live="polite">
+            <div class="welcome-output">
+              <div class="welcome-mark">M</div>
+              <div>
+                <strong>Welcome to M-Lab</strong>
+                <p>Run a script or type a MATLAB-like expression below. Try <code>A = [1 2; 3 4]</code>, then <code>det(A)</code>.</p>
+              </div>
+            </div>
+          </div>
+          <div class="command-input-row">
+            <span class="prompt-symbol">&gt;&gt;</span>
+            <textarea id="command-input" rows="1" spellcheck="false" placeholder="Enter a command… (Enter to execute, Shift+Enter for a new line)"></textarea>
+            <button id="execute-command" class="execute-button" title="Execute command" aria-label="Execute command">↵</button>
+          </div>
+        </section>
+      </main>
+
+      <footer class="statusbar">
+        <div class="status-left"><span class="status-light"></span><span id="app-status">Initializing scientific workspace…</span></div>
+        <div class="status-right"><span>Browser session</span><span class="status-separator">·</span><span id="status-file">untitled.m</span><span class="status-separator">·</span><span>Independent educational project</span></div>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

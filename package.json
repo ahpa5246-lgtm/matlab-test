@@ -1,0 +1,24 @@
+{
+  "name": "m-lab-browser-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Independent MATLAB/Octave-compatible scientific computing workspace for the browser.",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "mathjslab": "2.10.0",
+    "monaco-editor": "0.58.0",
+    "plotly.js-dist-min": "4.3.0"
+  },
+  "devDependencies": {
+    "vite": "7.3.7"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
