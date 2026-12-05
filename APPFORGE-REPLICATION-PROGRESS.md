@@ -61,8 +61,8 @@
 | 3D line request | Passed | Test 5 in tests/engine.test.js |
 | Interpreter recovery after an error | Passed | Test 6 in tests/engine.test.js |
 | Octave WASM feasibility review | Completed; not adopted | Inspected rwl/octave-wasm and Octave Xeus Lite; custom build and incomplete-demo constraints recorded |
-| Browser interaction walkthrough | Not tested | No browser automation was available in the connected GitHub workflow |
-| Desktop/tablet/mobile visual comparison | Not tested | No reference screenshots or browser captures were available |
+| Browser interaction walkthrough | Blocked by environment | Local Chromium headless timed out even on a trivial data URL, so this is not evidence of an app defect |
+| Desktop/tablet/mobile visual comparison | Not tested | No usable browser capture or reference screenshots were available |
 | Dependency audit | Issues found: 2 advisories (1 high, 1 moderate) | CI run [47528324566](https://github.com/ahpa5246-lgtm/matlab-test/actions/runs/47528324566); both advisories trace to Monaco's DOMPurify integration |
 | Deployment | Not requested or performed | No hosting service was changed |
 
@@ -97,7 +97,7 @@
 - MathJSLab implements a subset of MATLAB/Octave syntax. This is not the full MATLAB language, proprietary toolboxes, Simulink, MATLAB Compiler, or MathWorks MATLAB Online.
 - Workspace metadata reports variable names, broad types, and dimensions; it is not yet a full variable inspector with editable values or live previews.
 - Browser persistence is local to the current browser profile and is not cloud-synchronized.
-- Browser Worker startup, Monaco worker behavior, actual Plotly rendering, command input interaction, and responsive layout still require browser verification.
+- Browser Worker startup, Monaco worker behavior, actual Plotly rendering, command input interaction, and responsive layout still require browser verification; the available container Chromium timed out on a trivial page, so browser-level checks could not proceed.
 - npm audit reports two Monaco-related advisories: one high-severity indirect DOMPurify advisory and one moderate advisory against Monaco Editor. The audit's suggested automatic fix is a breaking downgrade; no dependency downgrade or hand-patch was applied.
 - The published MathJSLab bundle triggers a Vite warning because it uses eval internally. Do not run untrusted scripts.
 - A fuller GNU Octave WebAssembly engine remains a future upgrade; the currently inspected public builds are not production-ready drop-ins.
