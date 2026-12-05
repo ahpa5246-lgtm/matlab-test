@@ -53,13 +53,14 @@
 | Repository state before build | Passed | Repository was empty before the first commit |
 | AppForge skill review | Passed | Supplied skill archive and selected references inspected |
 | MathJSLab runtime API review | Passed | Public runtime exports, Worker server, runtime contracts, and plotting contract |
-| Interpreter regression tests | Passed: 6/6 | GitHub Actions run [47528544717](https://github.com/ahpa5246-lgtm/matlab-test/actions/runs/47528544717) |
-| Vite production build | Passed | GitHub Actions run [47528544717](https://github.com/ahpa5246-lgtm/matlab-test/actions/runs/47528544717) |
-| Keyboard and empty-state refinements | Built successfully | GitHub Actions run [47528544717](https://github.com/ahpa5246-lgtm/matlab-test/actions/runs/47528544717) |
+| Interpreter regression tests | Passed: 6/6 | GitHub Actions run [47528822831](https://github.com/ahpa5246-lgtm/matlab-test/actions/runs/47528822831) |
+| Vite production build | Passed | GitHub Actions run [47528822831](https://github.com/ahpa5246-lgtm/matlab-test/actions/runs/47528822831) |
+| Keyboard and empty-state refinements | Built successfully | GitHub Actions run [47528822831](https://github.com/ahpa5246-lgtm/matlab-test/actions/runs/47528822831) |
 | 2D plot request | Passed | Test 3 in tests/engine.test.js |
 | 3D surface request | Passed | Test 4 in tests/engine.test.js |
 | 3D line request | Passed | Test 5 in tests/engine.test.js |
 | Interpreter recovery after an error | Passed | Test 6 in tests/engine.test.js |
+| Octave WASM feasibility review | Completed; not adopted | Inspected rwl/octave-wasm and Octave Xeus Lite; custom build and incomplete-demo constraints recorded |
 | Browser interaction walkthrough | Not tested | No browser automation was available in the connected GitHub workflow |
 | Desktop/tablet/mobile visual comparison | Not tested | No reference screenshots or browser captures were available |
 | Dependency audit | Issues found: 2 advisories (1 high, 1 moderate) | CI run [47528324566](https://github.com/ahpa5246-lgtm/matlab-test/actions/runs/47528324566); both advisories trace to Monaco's DOMPurify integration |
@@ -89,7 +90,7 @@
 - Added a visible no-results state for script search.
 - Made the desktop View control collapse and restore the file explorer.
 - Corrected the Command Window's no-output message.
-- Retest: GitHub Actions run 47528544717 passed.
+- Retest: GitHub Actions run 47528822831 passed.
 
 ## Known limitations and risks
 
