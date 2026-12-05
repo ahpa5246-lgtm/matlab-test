@@ -1,4 +1,11 @@
-import * as monaco from 'monaco-editor';
+import * as monaco from 'monaco-editor/editor/editor.api.js';
+import 'monaco-editor/editor/contrib/suggest/browser/suggestController.js';
+import 'monaco-editor/editor/contrib/folding/browser/folding.js';
+import 'monaco-editor/editor/contrib/find/browser/findController.js';
+import 'monaco-editor/editor/contrib/hover/browser/hoverContribution.js';
+import 'monaco-editor/editor/contrib/bracketMatching/browser/bracketMatching.js';
+import 'monaco-editor/editor/contrib/comment/browser/comment.js';
+import 'monaco-editor/editor/contrib/multicursor/browser/multicursor.js';
 import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
 import { bootEngine, executeCode, interruptExecution, splitRuntimeOutputs } from './engine.js';
 import { listFiles, saveFile, deleteFile } from './storage.js';
