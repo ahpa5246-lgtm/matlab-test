@@ -25,6 +25,7 @@
 - Monaco Editor and Plotly.js were selected for the editor and scientific visualization.
 - JupyterLab informed the workspace-panel concept; no JupyterLab source was copied.
 - GNU Octave was used as a compatibility reference only; no GNU Octave source was bundled.
+- Investigated rwl/octave-wasm and baibhavbista/octave-xeus-lite as a possible full-Octave WebAssembly backend. The build path requires custom Emscripten/Docker work; the Xeus Lite README reports an incomplete demonstration and unresolved silent WASM-loading issues, so neither was adopted as a drop-in engine.
 
 ## Blueprint
 
@@ -98,6 +99,7 @@
 - Browser Worker startup, Monaco worker behavior, actual Plotly rendering, command input interaction, and responsive layout still require browser verification.
 - npm audit reports two Monaco-related advisories: one high-severity indirect DOMPurify advisory and one moderate advisory against Monaco Editor. The audit's suggested automatic fix is a breaking downgrade; no dependency downgrade or hand-patch was applied.
 - The published MathJSLab bundle triggers a Vite warning because it uses eval internally. Do not run untrusted scripts.
+- A fuller GNU Octave WebAssembly engine remains a future upgrade; the currently inspected public builds are not production-ready drop-ins.
 - No deployment or public URL is claimed.
 
 ## Next actions
