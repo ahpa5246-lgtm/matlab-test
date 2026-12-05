@@ -1,0 +1,43 @@
+name: Capture M-Lab screenshots
+on:
+  push:
+    paths: ['.github/workflows/screenshots.yml']
+  workflow_dispatch:
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Capture application
+        run: |
+          npm run preview -- --host 127.0.0.1 > /tmp/m-lab.log 2>&1 &
+          mkdir -p screenshots
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({headless: true});
+          const page = await browser.newPage({viewport:{width:1600,height:960}});
+          for(let i=0;i<30;i++){try{await page.goto('http://127.0.0.1:4173');break;}catch{await new Promise(r=>setTimeout(r,500));}}
+          await page.locator('.monaco-editor').first().waitFor({timeout:30000});
+          await page.screenshot({path:'screenshots/01-workspace.png'});
+          await page.locator('#run-code').click();
+          await page.waitForTimeout(2500);
+          await page.screenshot({path:'screenshots/02-matrix-execution.png'});
+          await page.getByText('03-signal-plot.m',{exact:true}).first().click();
+          await page.locator('#run-code').click();
+          await page.waitForTimeout(3500);
+          await page.screenshot({path:'screenshots/03-signal-plot.png'});
+          await browser.close();
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m-lab-screenshots
+          path: screenshots/
+          if-no-files-found: error
