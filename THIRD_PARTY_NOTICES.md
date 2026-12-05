@@ -43,6 +43,8 @@ M-Lab is an independent application. It uses the following open-source projects 
 - MathJSLab App: https://github.com/MathJSLab/mathjslab-app — MIT-licensed reference for public runtime integration, session ownership, and plot rendering. M-Lab uses the published MathJSLab engine and does not copy the upstream app source.
 - JupyterLab: https://github.com/jupyterlab/jupyterlab — BSD-3-Clause reference for browser-based scientific workspace organization. No JupyterLab source is bundled.
 - GNU Octave: https://github.com/gnu-octave/octave — GPL-3.0 reference for MATLAB-compatible language behavior. No GNU Octave source is bundled.
+- octave-wasm: https://github.com/rwl/octave-wasm — BSD-3-Clause build-system reference for compiling GNU Octave to WebAssembly. Evaluated only; no source or compiled artifacts are bundled. The underlying GNU Octave code remains subject to its own GPL terms.
+- Octave Xeus Lite: https://github.com/baibhavbista/octave-xeus-lite — JupyterLite/Xeus demonstration of a browser-based Octave kernel. Evaluated only; no source or compiled artifacts are bundled. Its README documents incomplete status and unresolved WASM-loading issues.
 - Craft Anything/AppForge workflow: the project follows the supplied AppForge skill's Study → Blueprint → Build → Check → Refine method; it does not include Craft Anything code.
 
 Users should consult each upstream repository and its license file for complete license text and notices.
