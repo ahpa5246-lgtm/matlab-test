@@ -27,6 +27,7 @@ const state = {
   history: [],
   running: false,
   commandIndex: -1,
+  commandDraft: '',
   editor: null
 };
 
@@ -422,6 +423,16 @@ function renderWorkspace(items) {
     type.className = 'variable-type';
     type.textContent = item.type + ' · ' + item.size;
     row.append(symbol, name, type);
+    if (/^[a-zA-Z_]\w*$/.test(item.name) && item.type !== 'Function') {
+      const inspect = document.createElement('button');
+      inspect.type = 'button';
+      inspect.className = 'variable-inspect';
+      inspect.textContent = 'Inspect';
+      inspect.title = 'Display value of ' + item.name;
+      inspect.setAttribute('aria-label', 'Inspect variable ' + item.name);
+      inspect.addEventListener('click', () => void executeSource(item.name, 'command'));
+      row.append(inspect);
+    }
     host.append(row);
   }
 }
@@ -498,7 +509,7 @@ async function renderOutputs(result, target) {
           { ...(request.config ?? {}), responsive: true, displaylogo: false }
         );
       } catch (error) {
-        appendText(target, 'Plot rendering failed: ' + (error?.message ?? String(error)), 'diagnostic');
+        throw new Error('Plot rendering failed: ' + (error?.message ?? String(error)));
       }
     }
   }
@@ -522,7 +533,7 @@ async function executeSource(source, origin = 'command') {
   const code = String(source ?? '').trim();
   if (!code || state.running) return;
   if (/^clc\s*;?$/i.test(code)) {
-    $('#command-output').replaceChildren();
+    clearCommandWindow();
     addHistory(code);
     return;
   }
@@ -579,7 +590,131 @@ function runEditorCode() {
 }
 
 function clearCommandWindow() {
+  $('#command-output').querySelectorAll('.js-plotly-plot').forEach(plot => {
+    void import('plotly.js-dist-min').then(module => module.default.purge(plot)).catch(() => {});
+  });
   $('#command-output').replaceChildren();
+}
+
+function toggleFiles() {
+  if (window.matchMedia('(max-width: 700px)').matches) {
+    $('#file-panel').classList.toggle('mobile-open');
+  } else {
+    $('.workspace-grid').classList.toggle('files-collapsed');
+  }
+}
+
+function renameActiveFile() {
+  const tab = activeTab();
+  if (!tab) return;
+  const value = window.prompt('Script filename (.m)', tab.name);
+  if (value === null) return;
+  const clean = value.trim();
+  if (!/^[a-zA-Z0-9_][a-zA-Z0-9_. -]{0,100}$/.test(clean)) {
+    setStatus('Invalid script filename', 'error');
+    return;
+  }
+  tab.name = /\.m$/i.test(clean) ? clean : clean + '.m';
+  tab.dirty = true;
+  renderTabs();
+  updateFileLabels();
+}
+
+function editorAction(id) {
+  if (!state.editor?.getModel()) return;
+  state.editor.focus();
+  void state.editor.getAction(id)?.run();
+}
+
+function runSection() {
+  const model = state.editor?.getModel();
+  if (!model) return;
+  const lines = model.getLinesContent();
+  const current = state.editor.getPosition().lineNumber - 1;
+  let start = current, end = current + 1;
+  while (start > 0 && !/^\s*%%/.test(lines[start])) start--;
+  while (end < lines.length && !/^\s*%%/.test(lines[end])) end++;
+  const source = lines.slice(start, end).join('\n');
+  if (source.trim()) void executeSource(source, 'script');
+}
+
+function bindMenus() {
+  const menu = document.createElement('div');
+  menu.className = 'app-menu';
+  menu.hidden = true;
+  menu.setAttribute('role', 'menu');
+  document.body.append(menu);
+  let opener = null;
+  const close = (focus = false) => {
+    menu.hidden = true;
+    opener?.setAttribute('aria-expanded', 'false');
+    if (focus) opener?.focus();
+    opener = null;
+  };
+  const actions = {
+    file: [
+      ['New script', newScript], ['Save script', () => void saveActiveFile()],
+      ['Rename script', renameActiveFile], ['Import .m file', () => $('#upload-input').click()],
+      ['Export .m file', downloadActiveFile], ['Close script', () => { const t=activeTab(); if(t) closeTab(t.key); }]
+    ],
+    edit: [
+      ['Undo', () => editorAction('undo')], ['Redo', () => editorAction('redo')],
+      ['Find', () => editorAction('actions.find')], ['Replace', () => editorAction('editor.action.startFindReplaceAction')],
+      ['Select all', () => editorAction('editor.action.selectAll')],
+      ['Toggle line comment', () => editorAction('editor.action.commentLine')]
+    ],
+    view: [
+      ['Toggle file explorer', toggleFiles], ['Focus editor', () => state.editor.focus()],
+      ['Focus command window', () => $('#command-input').focus()],
+      ['Toggle minimap', () => state.editor.updateOptions({minimap:{enabled:!state.editor.getOption(monaco.editor.EditorOption.minimap).enabled}})]
+    ],
+    run: [
+      ['Run script / selection', runEditorCode], ['Run current section (%%)', runSection],
+      ['Stop execution', () => { if(state.running) void interruptExecution(); }],
+      ['Clear variables', () => void executeSource('clear', 'command')],
+      ['Clear command window', clearCommandWindow]
+    ],
+    help: [
+      ['Command reference', showHelp],
+      ['Project documentation', () => window.open('https://github.com/ahpa5246-lgtm/matlab-test','_blank','noopener,noreferrer')]
+    ]
+  };
+  document.querySelectorAll('[data-menu]').forEach(button => {
+    button.setAttribute('aria-haspopup','menu');
+    button.setAttribute('aria-expanded','false');
+    button.addEventListener('click', () => {
+      if (opener === button) { close(); return; }
+      close();
+      opener = button;
+      button.setAttribute('aria-expanded','true');
+      menu.replaceChildren();
+      for (const [label, action] of actions[button.dataset.menu] ?? []) {
+        const item = document.createElement('button');
+        item.type='button'; item.textContent=label; item.setAttribute('role','menuitem');
+        item.addEventListener('click', () => { close(); action(); });
+        menu.append(item);
+      }
+      const bounds=button.getBoundingClientRect();
+      menu.hidden=false;
+      menu.style.top=bounds.bottom+'px';
+      menu.style.left=Math.max(4,Math.min(bounds.left,innerWidth-menu.offsetWidth-4))+'px';
+      menu.firstElementChild?.focus();
+    });
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!menu.hidden && !menu.contains(event.target) && !opener?.contains(event.target)) close();
+  });
+  document.addEventListener('keydown', event => {
+    if (menu.hidden) return;
+    if (event.key === 'Escape') { event.preventDefault(); close(true); }
+    if (['ArrowDown','ArrowUp','Home','End'].includes(event.key)) {
+      event.preventDefault();
+      const items=[...menu.children], i=items.indexOf(document.activeElement);
+      const next=event.key==='Home'?0:event.key==='End'?items.length-1:(i+(event.key==='ArrowDown'?1:-1)+items.length)%items.length;
+      items[next]?.focus();
+    }
+  });
+  window.addEventListener('resize',()=>close());
 }
 
 function bindEvents() {
@@ -623,14 +758,16 @@ function bindEvents() {
       commandInput.style.height = 'auto';
       void executeSource(value, 'command');
       state.commandIndex = -1;
-    } else if (event.key === 'ArrowUp' && !commandInput.value && state.history.length) {
+      state.commandDraft = '';
+    } else if (event.key === 'ArrowUp' && !commandInput.value.includes('\n') && state.history.length) {
       event.preventDefault();
+      if (state.commandIndex === -1) state.commandDraft = commandInput.value;
       state.commandIndex = Math.min(state.commandIndex + 1, state.history.length - 1);
       commandInput.value = state.history[state.commandIndex];
     } else if (event.key === 'ArrowDown' && state.commandIndex >= 0) {
       event.preventDefault();
       state.commandIndex -= 1;
-      commandInput.value = state.commandIndex < 0 ? '' : state.history[state.commandIndex];
+      commandInput.value = state.commandIndex < 0 ? state.commandDraft : state.history[state.commandIndex];
     }
   });
   $('#execute-command').addEventListener('click', () => {
@@ -640,22 +777,7 @@ function bindEvents() {
     void executeSource(value, 'command');
   });
 
-  document.querySelectorAll('[data-menu]').forEach((button) => {
-    button.addEventListener('click', () => {
-      const menu = button.dataset.menu;
-      if (menu === 'file') newScript();
-      if (menu === 'edit') state.editor.focus();
-      if (menu === 'view') {
-        if (window.matchMedia('(max-width: 700px)').matches) {
-          $('#file-panel').classList.toggle('mobile-open');
-        } else {
-          $('.workspace-grid').classList.toggle('files-collapsed');
-        }
-      }
-      if (menu === 'run') runEditorCode();
-      if (menu === 'help') showHelp();
-    });
-  });
+  bindMenus();
 }
 
 async function init() {
