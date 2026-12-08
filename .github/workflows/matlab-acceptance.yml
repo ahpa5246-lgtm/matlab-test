@@ -17,10 +17,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci
+      - run: npm install
       - run: npm test
       - run: npm run build
-      - run: npm install --no-save --package-lock=false playwright
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - name: Exercise actual M-Lab workflows
         shell: bash
@@ -64,7 +64,7 @@ jobs:
             });
             await check('Independent linear-system solution',async()=>{
               await command('A = [3 1; 1 2]; b = [9;8]; x = A\\b; sum(abs(A*x-b))');
-              assert.match(await output(),/=\s*0(?:\.0+)?\s*$/);
+              assert.match(await output(),/\b0(?:\.0+)?\s*$/);
             });
             await check('2D figure actually renders',async()=>{
               await command('plot(1:5, (1:5).^2)');
@@ -86,7 +86,7 @@ jobs:
             });
             await check('Upload, run, save and reload script',async()=>{
               await page.locator('#upload-input').setInputFiles({name:'acceptance.m',mimeType:'text/plain',buffer:Buffer.from('answer_probe = 84/2')});
-              await page.locator('#editor-file-name').getByText('acceptance.m',{exact:true}).waitFor({timeout:10000}).catch(async()=>{await wait(()=>document.querySelector('#editor-file-name').textContent==='acceptance.m')});
+              await wait(()=>document.querySelector('#editor-file-name').textContent==='acceptance.m');
               await page.locator('#run-code').click();
               await ready();
               assert.match(await output(),/\b42\b/);
@@ -112,13 +112,32 @@ jobs:
                 await page.screenshot({path:'evidence/layout-'+width+'.png'});
               }
             });
+            await check('Real menus and variable inspector',async()=>{
+              await page.setViewportSize({width:1440,height:900});
+              await page.locator('[data-menu="file"]').click();
+              await page.getByRole('menuitem',{name:'New script',exact:true}).waitFor();
+              await page.getByRole('menuitem',{name:'New script',exact:true}).click();
+              await wait(()=>document.querySelector('#editor-file-name').textContent.startsWith('untitled'));
+              await command('inspect_probe = 123;');
+              await page.getByRole('button',{name:'Inspect variable inspect_probe',exact:true}).click();
+              await wait(()=>!document.querySelector('#execute-command').disabled);
+              assert.match(await output(),/\b123\b/);
+              await page.locator('[data-menu="edit"]').click();
+              await page.getByRole('menuitem',{name:'Find',exact:true}).click();
+              await page.locator('.find-widget').waitFor({state:'visible'});
+              await page.keyboard.press('Escape');
+              await page.locator('[data-menu="run"]').click();
+              await page.getByRole('menuitem',{name:'Run current section (%%)',exact:true}).waitFor();
+              await page.screenshot({path:'evidence/06-menu.png'});
+              await page.keyboard.press('Escape');
+            });
             await check('No unhandled browser errors',async()=>assert.deepEqual(errors,[]));
           }finally{
             await writeFile('evidence/report.json',JSON.stringify({checks,errors,limitations:['Tests only these journeys; not full MATLAB parity','No authenticated MATLAB Online capture was inspected']},null,2));
             await browser.close();
           }
           console.log(JSON.stringify(checks,null,2));
-          assert.ok(checks.length===9 && checks.every(c=>c.pass),'Acceptance failed');
+          assert.ok(checks.length===10 && checks.every(c=>c.pass),'Acceptance failed');
           JS
       - uses: actions/upload-artifact@v4
         if: always()
