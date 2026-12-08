@@ -1,0 +1,127 @@
+name: MATLAB workflow acceptance
+on:
+  push:
+    paths:
+      - '.github/workflows/matlab-acceptance.yml'
+      - 'src/**'
+      - 'index.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Exercise actual M-Lab workflows
+        shell: bash
+        run: |
+          mkdir -p evidence
+          npm run preview -- --host 127.0.0.1 > evidence/server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import assert from 'node:assert/strict';
+          import { writeFile } from 'node:fs/promises';
+          const browser = await chromium.launch({headless:true});
+          const page = await browser.newPage({viewport:{width:1440,height:900},acceptDownloads:true});
+          const checks=[], errors=[];
+          page.on('pageerror', e=>errors.push(e.message));
+          const check=async(name, fn)=>{
+            try{await fn();checks.push({name,pass:true});}
+            catch(e){checks.push({name,pass:false,error:String(e)});}
+          };
+          const wait=async(fn)=>page.waitForFunction(fn,null,{timeout:20000});
+          const ready=async()=>wait(()=>document.querySelector('#runtime-status')?.textContent.trim()==='Ready' && !document.querySelector('#run-code').disabled);
+          const command=async(code)=>{
+            await page.locator('#command-input').fill(code);
+            await page.locator('#execute-command').click();
+            await wait(()=>!document.querySelector('#execute-command').disabled);
+          };
+          const output=()=>page.locator('.command-block').last().locator('.command-block-output').innerText();
+          try{
+            for(let i=0;i<40;i++){try{await page.goto('http://127.0.0.1:4173');break;}catch{await new Promise(r=>setTimeout(r,500));}}
+            await ready();
+            await page.screenshot({path:'evidence/01-workspace.png'});
+            await check('Matrix determinant equals -2',async()=>{
+              await command('A = [1 2; 3 4]; det(A)');
+              assert.match(await output(),/-2/);
+              assert.match(await page.locator('#workspace-list').innerText(),/\bA\b/);
+              await page.screenshot({path:'evidence/02-matrix.png'});
+            });
+            await check('Workspace persists across commands',async()=>{
+              await command('probe = 6*7;');
+              await command('probe');
+              assert.match(await output(),/\b42\b/);
+            });
+            await check('Independent linear-system solution',async()=>{
+              await command('A = [3 1; 1 2]; b = [9;8]; x = A\\b; sum(abs(A*x-b))');
+              assert.match(await output(),/=\s*0(?:\.0+)?\s*$/);
+            });
+            await check('2D figure actually renders',async()=>{
+              await command('plot(1:5, (1:5).^2)');
+              await page.locator('.command-block').last().locator('.js-plotly-plot .scatterlayer .trace').first().waitFor({timeout:20000});
+              await page.screenshot({path:'evidence/03-plot.png'});
+            });
+            await check('3D surface actually renders',async()=>{
+              await command('x=-1:0.5:1; [X,Y]=meshgrid(x,x); surf(X,Y,X.^2+Y.^2)');
+              const p=page.locator('.command-block').last().locator('.js-plotly-plot');
+              await p.locator('canvas').first().waitFor({timeout:20000});
+              assert.equal(await p.evaluate(el=>el.data?.[0]?.type),'surface');
+              await page.screenshot({path:'evidence/04-surface.png'});
+            });
+            await check('Error diagnostic and recovery',async()=>{
+              await command('unknown_mlab_acceptance_variable');
+              assert.ok(await page.locator('.command-block').last().locator('.diagnostic').count());
+              await command('2+2');
+              assert.match(await output(),/\b4\b/);
+            });
+            await check('Upload, run, save and reload script',async()=>{
+              await page.locator('#upload-input').setInputFiles({name:'acceptance.m',mimeType:'text/plain',buffer:Buffer.from('answer_probe = 84/2')});
+              await page.locator('#editor-file-name').getByText('acceptance.m',{exact:true}).waitFor({timeout:10000}).catch(async()=>{await wait(()=>document.querySelector('#editor-file-name').textContent==='acceptance.m')});
+              await page.locator('#run-code').click();
+              await ready();
+              assert.match(await output(),/\b42\b/);
+              await page.locator('#save-file').click();
+              await wait(()=>document.querySelector('#app-status').textContent==='Saved locally');
+              await page.reload();
+              await ready();
+              await page.locator('#user-file-list').getByText('acceptance.m',{exact:true}).click();
+              await wait(()=>document.querySelector('#editor-file-name').textContent==='acceptance.m');
+              await page.locator('#run-code').click();
+              await ready();
+              assert.match(await output(),/\b42\b/);
+              const pending=page.waitForEvent('download',{timeout:10000});
+              await page.locator('#download-file').click();
+              assert.equal((await pending).suggestedFilename(),'acceptance.m');
+              await page.screenshot({path:'evidence/05-files.png'});
+            });
+            await check('Responsive application without horizontal overflow',async()=>{
+              for(const width of [1440,768,390]){
+                await page.setViewportSize({width,height:900});
+                await page.waitForTimeout(300);
+                assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Overflow at '+width);
+                await page.screenshot({path:'evidence/layout-'+width+'.png'});
+              }
+            });
+            await check('No unhandled browser errors',async()=>assert.deepEqual(errors,[]));
+          }finally{
+            await writeFile('evidence/report.json',JSON.stringify({checks,errors,limitations:['Tests only these journeys; not full MATLAB parity','No authenticated MATLAB Online capture was inspected']},null,2));
+            await browser.close();
+          }
+          console.log(JSON.stringify(checks,null,2));
+          assert.ok(checks.length===9 && checks.every(c=>c.pass),'Acceptance failed');
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: matlab-acceptance-evidence
+          path: evidence/
